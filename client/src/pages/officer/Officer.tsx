@@ -49,7 +49,7 @@ export function OfficerDashboard() {
         <Card title="Decisions, last 30 days">
           <div className="flex h-40 items-end gap-1" role="img" aria-label="Approved and rejected decisions per day">
             {data.decisionsByDay.map((d) => (
-              <div key={d.day} className="flex flex-1 flex-col justify-end gap-px" title={`${date(d.day)}: ${d.approved} approved, ${d.rejected} rejected`}>
+              <div key={d.day} className="flex h-full flex-1 flex-col justify-end gap-px" title={`${date(d.day)}: ${d.approved} approved, ${d.rejected} rejected`}>
                 <div className="rounded-t-sm bg-bad/80" style={{ height: `${(d.rejected / max) * 100}%` }} />
                 <div className="rounded-t-sm bg-brand" style={{ height: `${(d.approved / max) * 100}%` }} />
               </div>

@@ -102,6 +102,8 @@ app.MapControllers();
 // Production: the React build is copied into wwwroot and served by the API.
 app.UseDefaultFiles();
 app.UseStaticFiles();
+// Unknown /api/* addresses get a JSON 404, not the React page.
+app.Map("/api/{**rest}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "No API endpoint at this address."));
 app.MapFallbackToFile("index.html");
 
 app.Run();

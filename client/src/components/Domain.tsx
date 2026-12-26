@@ -100,13 +100,31 @@ export function ReadinessReportView({ report, pdfPath }: { report: ReadinessRepo
       <Card>
         <div className="flex flex-col gap-6 md:flex-row md:items-center">
           <ScoreRing score={report.score} band={report.band} />
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <ClaimStatusBadge status={report.status} />
               {report.eligibility ? <Badge tone={report.eligibility === "Eligible" ? "ok" : report.eligibility === "NotEligible" ? "bad" : "warn"}>{spaced(report.eligibility)}</Badge> : null}
               {report.band ? <BandBadge band={report.band} /> : null}
+              {pdfPath ? (
+                <Button
+                  variant="secondary"
+                  className="ml-auto"
+                  icon={<FileDown className="h-4 w-4" />}
+                  loading={downloading}
+                  onClick={async () => {
+                    setDownloading(true);
+                    try {
+                      await api.openFile(pdfPath, `Readiness-${report.claimNumber}.pdf`);
+                    } finally {
+                      setDownloading(false);
+                    }
+                  }}
+                >
+                  Download PDF
+                </Button>
+              ) : null}
             </div>
-            <div className="mt-4 grid grid-cols-3 gap-4">
+            <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-4">
               <div>
                 <div className="text-[12px] font-medium text-ink-3">Final bill</div>
                 <div className="text-[20px] font-bold tabular">{inr(report.billTotal)}</div>
@@ -122,23 +140,6 @@ export function ReadinessReportView({ report, pdfPath }: { report: ReadinessRepo
             </div>
             <div className="mt-3 text-[12px] text-ink-3">{report.assessedOn ? `Assessed ${dateTime(report.assessedOn)}` : "Not assessed yet"}</div>
           </div>
-          {pdfPath ? (
-            <Button
-              variant="secondary"
-              icon={<FileDown className="h-4 w-4" />}
-              loading={downloading}
-              onClick={async () => {
-                setDownloading(true);
-                try {
-                  await api.openFile(pdfPath, `Readiness-${report.claimNumber}.pdf`);
-                } finally {
-                  setDownloading(false);
-                }
-              }}
-            >
-              Download PDF
-            </Button>
-          ) : null}
         </div>
         {report.roomTip ? (
           <div className="mt-5 rounded-lg bg-[#fffaeb] px-4 py-3 text-[14px] text-[#93370d]">
