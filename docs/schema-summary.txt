@@ -1,0 +1,283 @@
+﻿
+=== AuditLogs ===
+  LogId                        bigint           PK IDENTITY NOT NULL
+  UserId                       nvarchar(450)    NULL
+  Action                       nvarchar(60)     NOT NULL
+  EntityName                   nvarchar(60)     NOT NULL
+  EntityId                     nvarchar(60)     NULL
+  Timestamp                    datetime2        NOT NULL
+  Details                      nvarchar(max)    NULL
+  INDEX IX_AuditLogs_Timestamp (Timestamp)
+  INDEX IX_AuditLogs_UserId (UserId)
+  FK UserId -> AspNetUsers.Id  ON DELETE NO_ACTION
+
+=== BillCategories ===
+  CategoryId                   int              PK IDENTITY NOT NULL
+  Name                         nvarchar(60)     NOT NULL
+  IsRoomRent                   bit              NOT NULL
+  IsIcu                        bit              NOT NULL
+  IsProportionateApplicable    bit              NOT NULL
+  IsNonPayable                 bit              NOT NULL
+  UNIQUE INDEX IX_BillCategories_Name (Name)
+
+=== ClaimBillItems ===
+  BillItemId                   int              PK IDENTITY NOT NULL
+  ClaimId                      int              NOT NULL
+  CategoryId                   int              NOT NULL
+  NonPayableItemId             int              NULL
+  Description                  nvarchar(200)    NOT NULL
+  BillDate                     date             NOT NULL
+  Days                         int              NULL
+  RatePerDay                   decimal(18,2)    NULL
+  BilledAmount                 decimal(18,2)    NOT NULL
+  PayableAmount                decimal(18,2)    NOT NULL
+  DeductedAmount               decimal(18,2)    NOT NULL
+  DeductionReason              nvarchar(200)    NULL
+  INDEX IX_ClaimBillItems_CategoryId (CategoryId)
+  INDEX IX_ClaimBillItems_ClaimId (ClaimId)
+  INDEX IX_ClaimBillItems_NonPayableItemId (NonPayableItemId)
+  FK CategoryId -> BillCategories.CategoryId  ON DELETE NO_ACTION
+  FK ClaimId -> Claims.ClaimId  ON DELETE CASCADE
+  FK NonPayableItemId -> NonPayableItems.ItemId  ON DELETE NO_ACTION
+  CHECK CK_ClaimBillItems_BilledAmount: ([BilledAmount]>=(0))
+  CHECK CK_ClaimBillItems_DaysRate: (([Days] IS NULL OR [Days]>(0)) AND ([RatePerDay] IS NULL OR [RatePerDay]>(0)))
+
+=== ClaimChecklist ===
+  Id                           int              PK IDENTITY NOT NULL
+  ClaimType                    nvarchar(20)     NOT NULL
+  DocTypeId                    int              NOT NULL
+  IsMandatory                  bit              NOT NULL
+  UNIQUE INDEX IX_ClaimChecklist_ClaimType_DocTypeId (ClaimType, DocTypeId)
+  INDEX IX_ClaimChecklist_DocTypeId (DocTypeId)
+  FK DocTypeId -> DocumentTypes.DocTypeId  ON DELETE NO_ACTION
+
+=== ClaimDocuments ===
+  DocumentId                   int              PK IDENTITY NOT NULL
+  ClaimId                      int              NOT NULL
+  DocTypeId                    int              NOT NULL
+  OriginalFileName             nvarchar(255)    NOT NULL
+  StoredFileName               nvarchar(100)    NOT NULL
+  ContentType                  nvarchar(100)    NOT NULL
+  SizeBytes                    bigint           NOT NULL
+  UploadedOn                   datetime2        NOT NULL
+  BlurScore                    float            NULL
+  Brightness                   float            NULL
+  Width                        int              NULL
+  Height                       int              NULL
+  QualityStatus                nvarchar(20)     NOT NULL
+  Remarks                      nvarchar(500)    NULL
+  INDEX IX_ClaimDocuments_ClaimId (ClaimId)
+  INDEX IX_ClaimDocuments_DocTypeId (DocTypeId)
+  UNIQUE INDEX IX_ClaimDocuments_StoredFileName (StoredFileName)
+  FK ClaimId -> Claims.ClaimId  ON DELETE CASCADE
+  FK DocTypeId -> DocumentTypes.DocTypeId  ON DELETE NO_ACTION
+
+=== Claims ===
+  ClaimId                      int              PK IDENTITY NOT NULL
+  ClaimNumber                  nvarchar(30)     NOT NULL
+  PolicyId                     int              NOT NULL
+  MemberId                     int              NOT NULL
+  HospitalId                   int              NOT NULL
+  DiseaseId                    int              NOT NULL
+  ClaimType                    nvarchar(20)     NOT NULL
+  AdmissionDate                datetime2        NOT NULL
+  DischargeDate                datetime2        NOT NULL
+  EnteredBillTotal             decimal(18,2)    NOT NULL
+  EnteredReceiptsTotal         decimal(18,2)    NOT NULL
+  ClaimedAmount                decimal(18,2)    NOT NULL
+  EligibilityResult            nvarchar(20)     NULL
+  LikelihoodScore              int              NULL
+  ScoreBand                    nvarchar(20)     NULL
+  EstimatedPayable             decimal(18,2)    NULL
+  CustomerPays                 decimal(18,2)    NULL
+  ApprovedAmount               decimal(18,2)    NULL
+  Status                       nvarchar(20)     NOT NULL
+  AssignedOfficerId            nvarchar(450)    NULL
+  CreatedOn                    datetime2        NOT NULL
+  LastAssessedOn               datetime2        NULL
+  SubmittedOn                  datetime2        NULL
+  INDEX IX_Claims_AssignedOfficerId (AssignedOfficerId)
+  UNIQUE INDEX IX_Claims_ClaimNumber (ClaimNumber)
+  INDEX IX_Claims_DiseaseId (DiseaseId)
+  INDEX IX_Claims_HospitalId (HospitalId)
+  INDEX IX_Claims_MemberId (MemberId)
+  INDEX IX_Claims_PolicyId (PolicyId)
+  INDEX IX_Claims_Status (Status)
+  FK AssignedOfficerId -> AspNetUsers.Id  ON DELETE NO_ACTION
+  FK DiseaseId -> Diseases.DiseaseId  ON DELETE NO_ACTION
+  FK HospitalId -> Hospitals.HospitalId  ON DELETE NO_ACTION
+  FK MemberId -> PolicyMembers.MemberId  ON DELETE NO_ACTION
+  FK PolicyId -> Policies.PolicyId  ON DELETE NO_ACTION
+
+=== ClaimStatusHistory ===
+  Id                           int              PK IDENTITY NOT NULL
+  ClaimId                      int              NOT NULL
+  OldStatus                    nvarchar(20)     NULL
+  NewStatus                    nvarchar(20)     NOT NULL
+  ChangedBy                    nvarchar(450)    NOT NULL
+  ChangedOn                    datetime2        NOT NULL
+  Remarks                      nvarchar(500)    NULL
+  INDEX IX_ClaimStatusHistory_ChangedBy (ChangedBy)
+  INDEX IX_ClaimStatusHistory_ClaimId (ClaimId)
+  FK ChangedBy -> AspNetUsers.Id  ON DELETE NO_ACTION
+  FK ClaimId -> Claims.ClaimId  ON DELETE CASCADE
+
+=== Customers ===
+  CustomerId                   int              PK IDENTITY NOT NULL
+  UserId                       nvarchar(450)    NOT NULL
+  FullName                     nvarchar(150)    NOT NULL
+  DateOfBirth                  date             NOT NULL
+  Gender                       nvarchar(10)     NOT NULL
+  Phone                        nvarchar(20)     NULL
+  Email                        nvarchar(256)    NOT NULL
+  AddressLine                  nvarchar(250)    NULL
+  City                         nvarchar(100)    NULL
+  CreatedOn                    datetime2        NOT NULL
+  UNIQUE INDEX IX_Customers_UserId (UserId)
+  FK UserId -> AspNetUsers.Id  ON DELETE NO_ACTION
+
+=== Diseases ===
+  DiseaseId                    int              PK IDENTITY NOT NULL
+  Name                         nvarchar(150)    NOT NULL
+  Icd10Code                    nvarchar(10)     NOT NULL
+  Category                     nvarchar(60)     NULL
+  IsSpecificWaitingDisease     bit              NOT NULL
+  IsDayCare                    bit              NOT NULL
+  IsAccidentCode               bit              NOT NULL
+  INDEX IX_Diseases_Icd10Code (Icd10Code)
+
+=== DocumentTypes ===
+  DocTypeId                    int              PK IDENTITY NOT NULL
+  Name                         nvarchar(100)    NOT NULL
+  UNIQUE INDEX IX_DocumentTypes_Name (Name)
+
+=== Hospitals ===
+  HospitalId                   int              PK IDENTITY NOT NULL
+  Name                         nvarchar(150)    NOT NULL
+  City                         nvarchar(100)    NOT NULL
+  IsNetwork                    bit              NOT NULL
+  StandardRoomRate             decimal(18,2)    NOT NULL
+
+=== InsurancePlans ===
+  PlanId                       int              PK IDENTITY NOT NULL
+  PlanName                     nvarchar(100)    NOT NULL
+  PlanType                     nvarchar(20)     NOT NULL
+  MinEntryAge                  int              NOT NULL
+  MaxEntryAge                  int              NOT NULL
+  RoomRentPercent              decimal(5,2)     NOT NULL
+  IcuRentPercent               decimal(5,2)     NOT NULL
+  CoPayPercent                 decimal(5,2)     NOT NULL
+  Deductible                   decimal(18,2)    NOT NULL
+  InitialWaitingDays           int              NOT NULL
+  PedWaitingMonths             int              NOT NULL
+  DefaultSpecificWaitingMonths int              NOT NULL
+  FloaterAdultLoadPercent      decimal(5,2)     NOT NULL
+  FloaterChildLoadPercent      decimal(5,2)     NOT NULL
+  IsActive                     bit              NOT NULL
+  CHECK CK_InsurancePlans_EntryAges: ([MinEntryAge]>=(0) AND [MaxEntryAge]<=(100) AND [MinEntryAge]<=[MaxEntryAge])
+  CHECK CK_InsurancePlans_Percents: ([RoomRentPercent]>=(0) AND [RoomRentPercent]<=(100) AND ([IcuRentPercent]>=(0) AND [IcuRentPercent]<=(100)) AND ([CoPayPercent]>=(0) AND [CoPayPercent]<=(100)) AND ([FloaterAdultLoadPercent]>=(0) AND [FloaterAdultLoadPercent]<=(100)) AND ([FloaterChildLoadPercent]>=(0) AND [FloaterChildLoadPercent]<=(100)))
+  CHECK CK_InsurancePlans_WaitingMonths: ([PedWaitingMonths]>=(0) AND [PedWaitingMonths]<=(36) AND ([DefaultSpecificWaitingMonths]>=(0) AND [DefaultSpecificWaitingMonths]<=(36)))
+
+=== MemberConditions ===
+  Id                           int              PK IDENTITY NOT NULL
+  MemberId                     int              NOT NULL
+  DiseaseId                    int              NOT NULL
+  DeclaredOn                   date             NOT NULL
+  INDEX IX_MemberConditions_DiseaseId (DiseaseId)
+  UNIQUE INDEX IX_MemberConditions_MemberId_DiseaseId (MemberId, DiseaseId)
+  FK DiseaseId -> Diseases.DiseaseId  ON DELETE NO_ACTION
+  FK MemberId -> PolicyMembers.MemberId  ON DELETE NO_ACTION
+
+=== NonPayableItems ===
+  ItemId                       int              PK IDENTITY NOT NULL
+  ItemName                     nvarchar(150)    NOT NULL
+  Category                     nvarchar(60)     NULL
+
+=== PermanentExclusions ===
+  ExclusionId                  int              PK IDENTITY NOT NULL
+  DiseaseId                    int              NULL
+  Description                  nvarchar(250)    NOT NULL
+  INDEX IX_PermanentExclusions_DiseaseId (DiseaseId)
+  FK DiseaseId -> Diseases.DiseaseId  ON DELETE NO_ACTION
+
+=== PlanDiseaseRules ===
+  Id                           int              PK IDENTITY NOT NULL
+  PlanId                       int              NOT NULL
+  DiseaseId                    int              NOT NULL
+  WaitingMonths                int              NULL
+  SubLimitAmount               decimal(18,2)    NULL
+  INDEX IX_PlanDiseaseRules_DiseaseId (DiseaseId)
+  UNIQUE INDEX IX_PlanDiseaseRules_PlanId_DiseaseId (PlanId, DiseaseId)
+  FK DiseaseId -> Diseases.DiseaseId  ON DELETE NO_ACTION
+  FK PlanId -> InsurancePlans.PlanId  ON DELETE NO_ACTION
+  CHECK CK_PlanDiseaseRules_WaitingMonths: ([WaitingMonths] IS NULL OR [WaitingMonths]>=(0) AND [WaitingMonths]<=(36))
+
+=== PlanPremiumRates ===
+  RateId                       int              PK IDENTITY NOT NULL
+  PlanId                       int              NOT NULL
+  AgeFrom                      int              NOT NULL
+  AgeTo                        int              NOT NULL
+  SumInsured                   decimal(18,2)    NOT NULL
+  AnnualPremium                decimal(18,2)    NOT NULL
+  INDEX IX_PlanPremiumRates_PlanId (PlanId)
+  FK PlanId -> InsurancePlans.PlanId  ON DELETE NO_ACTION
+
+=== Policies ===
+  PolicyId                     int              PK IDENTITY NOT NULL
+  PolicyNumber                 nvarchar(30)     NOT NULL
+  CustomerId                   int              NOT NULL
+  PlanId                       int              NOT NULL
+  PreviousPolicyId             int              NULL
+  SumInsured                   decimal(18,2)    NOT NULL
+  FirstInceptionDate           date             NOT NULL
+  StartDate                    date             NOT NULL
+  EndDate                      date             NOT NULL
+  PremiumAmount                decimal(18,2)    NOT NULL
+  Status                       nvarchar(20)     NOT NULL
+  INDEX IX_Policies_CustomerId (CustomerId)
+  INDEX IX_Policies_PlanId (PlanId)
+  UNIQUE INDEX IX_Policies_PolicyNumber (PolicyNumber)
+  UNIQUE INDEX IX_Policies_PreviousPolicyId (PreviousPolicyId) WHERE ([PreviousPolicyId] IS NOT NULL)
+  FK CustomerId -> Customers.CustomerId  ON DELETE NO_ACTION
+  FK PlanId -> InsurancePlans.PlanId  ON DELETE NO_ACTION
+  FK PreviousPolicyId -> Policies.PolicyId  ON DELETE NO_ACTION
+
+=== PolicyMembers ===
+  MemberId                     int              PK IDENTITY NOT NULL
+  PolicyId                     int              NOT NULL
+  FullName                     nvarchar(150)    NOT NULL
+  DateOfBirth                  date             NOT NULL
+  Gender                       nvarchar(10)     NOT NULL
+  Relationship                 nvarchar(20)     NOT NULL
+  JoinedDate                   date             NOT NULL
+  INDEX IX_PolicyMembers_PolicyId (PolicyId)
+  FK PolicyId -> Policies.PolicyId  ON DELETE NO_ACTION
+
+=== PremiumPayments ===
+  PaymentId                    int              PK IDENTITY NOT NULL
+  PolicyId                     int              NOT NULL
+  Amount                       decimal(18,2)    NOT NULL
+  PaidOn                       datetime2        NOT NULL
+  Mode                         nvarchar(20)     NOT NULL
+  Status                       nvarchar(20)     NOT NULL
+  TransactionRef               nvarchar(50)     NULL
+  INDEX IX_PremiumPayments_PolicyId (PolicyId)
+  FK PolicyId -> Policies.PolicyId  ON DELETE NO_ACTION
+
+=== RuleEvaluationResults ===
+  ResultId                     int              PK IDENTITY NOT NULL
+  ClaimId                      int              NOT NULL
+  RuleName                     nvarchar(100)    NOT NULL
+  Passed                       bit              NOT NULL
+  Severity                     nvarchar(10)     NOT NULL
+  ScoreImpact                  int              NOT NULL
+  Message                      nvarchar(500)    NOT NULL
+  EvaluatedOn                  datetime2        NOT NULL
+  INDEX IX_RuleEvaluationResults_ClaimId (ClaimId)
+  FK ClaimId -> Claims.ClaimId  ON DELETE CASCADE
+
+=== RuleSettings ===
+  SettingKey                   nvarchar(60)     PK NOT NULL
+  SettingValue                 nvarchar(100)    NOT NULL
+  DataType                     nvarchar(10)     NOT NULL
+  Description                  nvarchar(300)    NULL

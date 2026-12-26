@@ -1,0 +1,52 @@
+@import "tailwindcss";
+@import "@fontsource-variable/public-sans";
+
+@theme {
+  --color-bg: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-ink: #0f1729;
+  --color-ink-2: #475467;
+  --color-ink-3: #667085;
+  --color-line: #e4e7ec;
+  --color-line-2: #d0d5dd;
+  --color-brand: #0e6b57;
+  --color-brand-600: #0b5848;
+  --color-brand-soft: #e6f3ef;
+  --color-ok: #067647;
+  --color-ok-soft: #dcfae6;
+  --color-warn: #b54708;
+  --color-warn-soft: #fef0c7;
+  --color-bad: #b42318;
+  --color-bad-soft: #fee4e2;
+  --color-info: #175cd3;
+  --color-info-soft: #d1e9ff;
+  --color-violet: #6941c6;
+  --color-violet-soft: #ebe9fe;
+  --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-pop: 0 12px 32px -8px rgb(16 24 40 / 0.18);
+}
+
+@layer base {
+  body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+  ::selection { background: var(--color-brand-soft); }
+  input, select, textarea, button { font: inherit; }
+  h1, h2, h3 { text-wrap: balance; }
+}
+
+@utility tabular { font-variant-numeric: tabular-nums; }
+@utility input {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-line-2);
+  background: var(--color-surface);
+  padding: 0.55rem 0.75rem;
+  font-size: 14px;
+  color: var(--color-ink);
+  outline: none;
+  box-shadow: var(--shadow-card);
+  &:focus { border-color: var(--color-brand); box-shadow: 0 0 0 4px rgb(14 107 87 / 0.12); }
+  &:disabled { background: var(--color-bg); color: var(--color-ink-3); }
+  &[aria-invalid="true"] { border-color: var(--color-bad); }
+}
